@@ -1,0 +1,402 @@
+
+{% extends 'customer/base.html' %}
+
+{% block title %}Home | MultiVendor Marketplace{% endblock %}
+
+{% block content %}
+
+<style>
+    .hero {
+        background: linear-gradient(120deg, #312e81, #6366f1, #8b5cf6);
+        border-radius: 22px;
+        padding: 65px 45px;
+        color: white;
+    }
+
+    .hero h1 {
+        font-size: 42px;
+        font-weight: 800;
+    }
+
+    .hero p {
+        color: #e0e7ff;
+        font-size: 17px;
+        max-width: 520px;
+    }
+
+    .hero-btn {
+        background: white;
+        color: #4338ca;
+        padding: 13px 25px;
+        border-radius: 9px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .feature-card {
+        background: white;
+        border-radius: 16px;
+        padding: 28px;
+        height: 100%;
+        box-shadow: 0 4px 18px rgba(15,23,42,.05);
+        transition: .2s;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .feature-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        margin-bottom: 18px;
+    }
+
+    .profile-section {
+        background: white;
+        border-radius: 16px;
+        padding: 28px;
+        box-shadow: 0 4px 18px rgba(15,23,42,.05);
+    }
+
+    @media(max-width:768px) {
+        .hero {
+            padding: 40px 25px;
+        }
+
+        .hero h1 {
+            font-size: 31px;
+        }
+    }
+</style>
+
+<!-- Hero Banner -->
+<section class="hero mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <span class="badge bg-light text-primary mb-3 px-3 py-2">
+                YOUR ONE-STOP SHOPPING DESTINATION
+            </span>
+
+            <h1>Discover Something<br>Special Today!</h1>
+
+            <p class="mt-3 mb-4">
+                Explore amazing products from different sellers.
+                Find your favourites and enjoy shopping with us.
+            </p>
+
+            <a href="{% url 'customer-product-list' %}" class="hero-btn">
+                Explore Products
+                <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+        </div>
+
+        <div class="col-lg-4 text-center d-none d-lg-block">
+            <i class="bi bi-bag-heart" style="font-size:150px;color:#e0e7ff;"></i>
+        </div>
+    </div>
+</section>
+
+<!-- Welcome -->
+<div class="mb-4">
+    <h3 class="fw-bold">Welcome back, {{ customer.username }}!</h3>
+    <p class="text-muted">What would you like to shop for today?</p>
+</div>
+
+
+<!-- AI Smart Offers Search -->
+<div class="card border-0 shadow-sm mb-5"
+     style="border-radius:18px; background:linear-gradient(120deg,#eef2ff,#f5f3ff);">
+
+    <div class="card-body p-4 p-md-5">
+
+        <div class="text-center mb-4">
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 mb-3">
+                <i class="bi bi-stars me-1"></i> AI POWERED SHOPPING
+            </span>
+
+            <h3 class="fw-bold">Find Your Best Deals!</h3>
+
+            <p class="text-muted">
+                Tell us what you're looking for. Our AI will help
+                you discover products, discounts and special offers.
+            </p>
+        </div>
+
+        <form method="GET"
+              action="{% url 'customer-product-list' %}"
+              id="homeAISearchForm"
+              autocomplete="off">
+
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+
+                    <div class="input-group input-group-lg position-relative">
+
+                        <span class="input-group-text bg-white">
+                            <i class="bi bi-stars text-primary"></i>
+                        </span>
+
+                        <input
+                            type="text"
+                            name="ai_search"
+                            id="aiSearchInput"
+                            class="form-control"
+                            placeholder="Example: Handbags under ₹1500 with 30% discount"
+                            required>
+
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-search me-1"></i>
+                            Find Deals
+                        </button>
+
+                    </div>
+
+                    <div id="searchSuggestions"
+                         class="list-group shadow position-relative mt-1"
+                         style="display:none; z-index:1050; max-height:250px; overflow-y:auto;">
+                    </div>
+
+                    <!-- <div class="text-center mt-3">
+                        <small class="text-muted">
+                            Try: Sunglasses under ₹700 · Handbags with discounts · Hair clips
+                        </small>
+                    </div> -->
+
+                </div>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- SuperCoins Card -->
+<div class="mb-5">
+    <div class="card border-0 shadow-sm"
+         style="border-radius:18px; background:linear-gradient(120deg,#fff7d6,#ffedaa);">
+
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+
+                <div class="col">
+                    <span class="text-muted fw-semibold">
+                        YOUR REWARDS
+                    </span>
+
+                    <h4 class="fw-bold mt-2 mb-1">
+                        My SuperCoins
+                    </h4>
+
+                    <h2 class="fw-bold text-warning mb-2">
+                        <i class="bi bi-coin"></i>
+                        {{ coin_balance }}
+                    </h2>
+                    <a href="{% url 'supercoins-history' %}"
+                        class="btn btn-warning btn-sm mt-3">
+                        <i class="bi bi-clock-history me-1"></i>
+                        View Coin History
+                    </a>
+                    <p class="text-muted mb-0">
+                        Earn SuperCoins on purchases and redeem them
+                        for discounts at checkout.
+                    </p>
+                </div>
+
+                <div class="col-auto">
+                    <div class="rounded-circle bg-warning-subtle d-flex
+                                align-items-center justify-content-center"
+                         style="width:85px;height:85px;">
+                        <i class="bi bi-trophy-fill text-warning"
+                           style="font-size:42px;"></i>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Feature Cards -->
+<div class="row g-4 mb-5">
+
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="feature-icon bg-primary-subtle text-primary">
+                <i class="bi bi-shop"></i>
+            </div>
+
+            <h5 class="fw-bold">Explore Products</h5>
+            <p class="text-muted">
+                Browse products from our approved vendors.
+            </p>
+
+            <a href="{% url 'customer-product-list' %}"
+               class="btn btn-primary btn-sm">
+                Start Shopping
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="feature-icon bg-success-subtle text-success">
+                <i class="bi bi-box-seam"></i>
+            </div>
+
+            <h5 class="fw-bold">My Orders</h5>
+            <p class="text-muted">
+                Track your purchases and view your order history.
+            </p>
+
+            <a href="{% url 'my-orders' %}"
+                class="btn btn-success btn-sm">
+                    View My Orders
+                    <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="feature-icon bg-warning-subtle text-warning">
+                <i class="bi bi-cart3"></i>
+            </div>
+
+            <h5 class="fw-bold">Shopping Cart</h5>
+            <p class="text-muted">
+                Review your selected products and proceed to checkout.
+            </p>
+
+            <a href="{% url 'cart-detail' %}" class="btn btn-warning btn-sm">
+                View My Cart
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<!-- Account Information -->
+<section class="profile-section">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">My Account</h4>
+            <p class="text-muted mb-0">Your personal account information</p>
+        </div>
+
+        <i class="bi bi-person-circle text-primary" style="font-size:35px;"></i>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <small class="text-muted">Username</small>
+            <h6 class="fw-bold mt-1">{{ customer.username }}</h6>
+        </div>
+
+        <div class="col-md-4">
+            <small class="text-muted">Email Address</small>
+            <h6 class="fw-bold mt-1">
+                {{ customer.email|default:"Not provided" }}
+            </h6>
+        </div>
+
+        <div class="col-md-4">
+            <small class="text-muted">Phone Number</small>
+            <h6 class="fw-bold mt-1">
+                {{ customer.phone|default:"Not provided" }}
+            </h6>
+        </div>
+
+    </div>
+
+</section>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("aiSearchInput");
+    const suggestionsBox = document.getElementById("searchSuggestions");
+    const searchForm = document.getElementById("homeAISearchForm");
+
+    let searchTimeout;
+
+    searchInput.addEventListener("input", function () {
+
+        const query = this.value.trim();
+
+        clearTimeout(searchTimeout);
+        suggestionsBox.innerHTML = "";
+        suggestionsBox.style.display = "none";
+
+        const oldId = document.getElementById("selectedProductId");
+        if (oldId) oldId.remove();
+
+        if (query.length < 2) return;
+
+        searchTimeout = setTimeout(function () {
+
+            fetch("{% url 'product-search-suggestions' %}?q=" + encodeURIComponent(query))
+                .then(response => response.json())
+                .then(data => {
+
+                    suggestionsBox.innerHTML = "";
+
+                    data.suggestions.forEach(function (product) {
+
+                        const item = document.createElement("button");
+                        item.type = "button";
+                        item.className = "list-group-item list-group-item-action";
+                        item.textContent = product.name;
+
+                        item.addEventListener("click", function () {
+
+                            searchInput.value = product.name;
+
+                            const productId = document.createElement("input");
+                            productId.type = "hidden";
+                            productId.name = "selected_product_id";
+                            productId.id = "selectedProductId";
+                            productId.value = product.id;
+
+                            searchForm.appendChild(productId);
+
+                            suggestionsBox.style.display = "none";
+                            searchForm.submit();
+                        });
+
+                        suggestionsBox.appendChild(item);
+                    });
+
+                    if (data.suggestions.length > 0) {
+                        suggestionsBox.style.display = "block";
+                    }
+
+                })
+                .catch(error => console.error(error));
+
+        }, 300);
+
+    });
+
+    document.addEventListener("click", function (event) {
+        if (!searchInput.contains(event.target) &&
+            !suggestionsBox.contains(event.target)) {
+            suggestionsBox.style.display = "none";
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

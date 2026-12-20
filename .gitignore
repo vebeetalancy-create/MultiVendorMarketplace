@@ -1,0 +1,31 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+marketenv/
+venv/
+.env/
+
+# Environment variables and secrets
+.env
+
+# Django
+db.sqlite3
+staticfiles/
+
+# Media uploads
+media/
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+*.sqlite3
+*_backup.py

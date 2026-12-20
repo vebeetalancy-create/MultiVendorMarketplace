@@ -1,0 +1,142 @@
+
+{% extends 'customer/base.html' %}
+
+{% block title %}My Orders | MultiVendor{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">My Orders</h2>
+            <p class="text-muted">Track and manage your purchases.</p>
+        </div>
+        <a href="{% url 'customer-product-list' %}" class="btn btn-primary">
+            Continue Shopping
+        </a>
+    </div>
+
+    {% if orders %}
+        {% for order in orders %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+
+                <div class="row align-items-center">
+                    <div class="col-md-3">
+                        <small class="text-muted">Order Number</small>
+                        <h5 class="fw-bold">#{{ order.id }}</h5>
+                    </div>
+
+                    <div class="col-md-3">
+                        <small class="text-muted">Order Date</small>
+                        <p class="fw-semibold mb-0">
+                            {{ order.created_at|date:"d M Y" }}
+                        </p>
+                    </div>
+
+                    <div class="col-md-3">
+                        <small class="text-muted">Total Amount</small>
+                        <h5 class="text-success fw-bold">
+                            ₹{{ order.total_amount }}
+                        </h5>
+                    </div>
+
+                    <div class="col-md-3">
+                        <small class="text-muted">Order Status</small>
+                        <span class="badge bg-primary">
+                            {{ order.get_order_status_display }}
+                        </span>
+                    </div>
+                </div>
+
+                <hr>
+
+                <h6 class="fw-bold mb-3">Ordered Products</h6>
+
+                
+                {% for item in order.items.all %}
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <div class="d-flex align-items-center gap-3">
+
+                        {% if item.product and item.product.image %}
+                            <img src="{{ item.product.image.url }}"
+                                alt="{{ item.product.name }}"
+                                style="width: 65px; height: 65px; object-fit: cover; border-radius: 8px;">
+                        {% else %}
+                            <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                                style="width: 65px; height: 65px;">
+                                <i class="bi bi-image text-muted fs-4"></i>
+                            </div>
+                        {% endif %}
+
+                        <div>
+                            <div class="fw-semibold">
+                                {{ item.product.name|default:"Product unavailable" }}
+                            </div>
+                            <small class="text-muted">
+                                Quantity: {{ item.quantity }}
+                            </small>
+                        </div>
+
+                    </div>
+
+                    <div class="text-end">
+                        <strong class="text-success">
+                            ₹{{ item.price|floatformat:2 }}
+                        </strong>
+
+                        <div class="small text-muted">
+                            Subtotal: ₹{{ item.price|floatformat:2|add:"0" }}
+                        </div>
+                    </div>
+
+                </div>
+                {% endfor %}
+
+
+                <hr>
+
+                <p class="mb-1">
+                    <strong>Payment:</strong>
+                    {{ order.get_payment_status_display }}
+                </p>
+
+                <p class="mb-0">
+                    <strong>Delivery Address:</strong>
+                    {{ order.shipping_address }}
+                </p>
+                {% if order.order_status == 'pending' or order.order_status == 'confirmed' %}
+
+                    <hr>
+
+                    <form method="POST"
+                        action="{% url 'cancel-order' order.id %}"
+                        onsubmit="return confirm('Are you sure you want to cancel this order?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="bi bi-x-circle me-2"></i>
+                            Cancel Order
+                        </button>
+
+                    </form>
+
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-5">
+            <h4>No orders yet</h4>
+            <p class="text-muted">Your orders will appear here.</p>
+            <a href="{% url 'customer-product-list' %}"
+               class="btn btn-primary">
+                Start Shopping
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

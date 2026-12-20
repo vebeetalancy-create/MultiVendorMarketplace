@@ -1,0 +1,93 @@
+[
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$NvYw6ZadA8hthVlO078VUg$wHqPXTmZG8ko/LB/AmRCxGL4FOouUgFjYYiT/Lfm3Z4=",
+    "last_login": "2026-12-01T16:00:23.182Z",
+    "is_superuser": false,
+    "username": "vebeetalancy",
+    "first_name": "",
+    "last_name": "",
+    "email": "vebeetalancy@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-01T07:42:56.260Z",
+    "user_type": "customer",
+    "phone": "9876543210",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$Yj94b1K06z8FE5AP3mnT8q$oDSXD6/5LrexHuWpaihTiKv7Kq6JWcFi5+Cshdh0CJ0=",
+    "last_login": "2026-12-02T15:21:58.762Z",
+    "is_superuser": false,
+    "username": "prasanth",
+    "first_name": "",
+    "last_name": "",
+    "email": "prasanthkumarpld@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-01T07:45:46.159Z",
+    "user_type": "vendor",
+    "phone": "9876543210",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$Qrw6S3ElsdTtxDqZFFHGH7$aTlcK3FZ/sLuk7ruRoKfsMquwBl5Bv/qNWdP0m2eHwc=",
+    "last_login": "2026-12-02T15:22:10.793Z",
+    "is_superuser": false,
+    "username": "admin",
+    "first_name": "",
+    "last_name": "",
+    "email": "admin@gmail.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-12-01T15:49:46.870Z",
+    "user_type": "admin",
+    "phone": "9876543210",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$T0BjIiRD0evrLcTyses9fm$xgX4mOdjQglcUEVyw1tYM0u5qL1TxkM2h31ej08CPEY=",
+    "last_login": "2026-12-02T15:21:38.262Z",
+    "is_superuser": false,
+    "username": "aiden",
+    "first_name": "",
+    "last_name": "",
+    "email": "aiden@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-01T16:12:26.875Z",
+    "user_type": "customer",
+    "phone": "9876543210",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.vendorprofile",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "prasanth"
+    ],
+    "business_name": "Fashion Hub Kerala",
+    "business_description": "Fashion Hub Kerala is an online fashion and accessories store offering trendy clothing, handbags, jewellery, watches and lifestyle products at affordable prices. We focus on quality products and customer satisfaction.",
+    "business_address": "Fashion Hub Kerala, Main Road, Kannur, Kerala, India - 670001.",
+    "approval_status": "pending",
+    "created_at": "2026-12-01T07:45:47.906Z",
+    "updated_at": "2026-12-01T07:45:47.906Z"
+  }
+}
+]

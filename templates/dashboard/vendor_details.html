@@ -1,0 +1,88 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Vendor Details{% endblock %}
+
+{% block page_header %}
+Vendor Details
+{% endblock %}
+
+{% block content %}
+
+<div class="card dashboard-card">
+
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="card-title fw-bold mb-0">
+            {{ vendor.business_name }}
+        </h5>
+
+        <a href="{% url 'all-vendors' %}" class="btn btn-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Back to Vendors
+        </a>
+    </div>
+
+    <div class="card-body">
+
+        <h5 class="text-primary mb-3">Business Information</h5>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <strong>Business Name:</strong>
+                <p>{{ vendor.business_name }}</p>
+            </div>
+
+            <div class="col-md-6">
+                <strong>Business Address:</strong>
+                <p>{{ vendor.business_address }}</p>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <strong>Business Description:</strong>
+            <p>{{ vendor.business_description|default:"Not provided" }}</p>
+        </div>
+
+        <hr>
+
+        <h5 class="text-primary mb-3">Vendor Account Information</h5>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <strong>Username:</strong>
+                <p>{{ vendor.user.username }}</p>
+            </div>
+
+            <div class="col-md-6">
+                <strong>Email:</strong>
+                <p>{{ vendor.user.email|default:"Not provided" }}</p>
+            </div>
+
+            <div class="col-md-6">
+                <strong>Phone:</strong>
+                <p>{{ vendor.user.phone|default:"Not provided" }}</p>
+            </div>
+
+            <div class="col-md-6">
+                <strong>Registered Date:</strong>
+                <p>{{ vendor.created_at|date:"d M Y, h:i A" }}</p>
+            </div>
+        </div>
+
+        <hr>
+
+        <h5 class="text-primary mb-3">Approval Information</h5>
+
+        <strong>Current Status:</strong>
+
+        {% if vendor.approval_status == 'approved' %}
+            <span class="badge bg-success">Approved</span>
+        {% elif vendor.approval_status == 'pending' %}
+            <span class="badge bg-warning text-dark">Pending</span>
+        {% else %}
+            <span class="badge bg-danger">Rejected</span>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

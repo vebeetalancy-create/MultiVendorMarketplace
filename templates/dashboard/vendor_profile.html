@@ -1,0 +1,120 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Business Profile | MultiVendor{% endblock %}
+
+{% block page_header %}
+<div class="row align-items-center">
+    <div class="col-sm-7">
+        <h3 class="mb-0 fw-bold">Business Profile</h3>
+        <p class="text-secondary mb-0">
+            View and update your business information.
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div class="row">
+    <div class="col-lg-8">
+
+        <div class="card dashboard-card">
+
+            <div class="card-header bg-white">
+                <h5 class="card-title fw-bold mb-0">
+                    <i class="bi bi-shop me-2 text-primary"></i>
+                    Business Information
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Business Name
+                        </label>
+                        <input
+                            type="text"
+                            name="business_name"
+                            class="form-control"
+                            value="{{ vendor.business_name }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Business Description
+                        </label>
+                        <textarea
+                            name="business_description"
+                            class="form-control"
+                            rows="4"
+                            placeholder="Describe your business..."
+                        >{{ vendor.business_description|default:'' }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Business Address
+                        </label>
+                        <textarea
+                            name="business_address"
+                            class="form-control"
+                            rows="3"
+                            required
+                        >{{ vendor.business_address }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Approval Status
+                        </label>
+                        <div>
+                            {% if vendor.approval_status == 'approved' %}
+                                <span class="badge text-bg-success">Approved</span>
+                            {% elif vendor.approval_status == 'pending' %}
+                                <span class="badge text-bg-warning">Pending</span>
+                            {% else %}
+                                <span class="badge text-bg-danger">Rejected</span>
+                            {% endif %}
+                        </div>
+                        <small class="text-secondary">
+                            Only the administrator can change your approval status.
+                        </small>
+                    </div>
+
+                    <hr>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>
+                        Save Changes
+                    </button>
+
+                    <a href="{% url 'vendor-dashboard' %}"
+                       class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

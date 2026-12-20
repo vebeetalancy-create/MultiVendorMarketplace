@@ -1,0 +1,271 @@
+
+{% extends 'customer/base.html' %}
+
+{% block title %}{{ product.name }} | MultiVendor{% endblock %}
+
+{% block page_header %}
+Product Details
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Product Information -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <div class="row g-4">
+
+                <div class="col-md-5">
+
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}"
+                             class="img-fluid rounded w-100"
+                             style="max-height:450px; object-fit:cover;"
+                             alt="{{ product.name }}">
+                    {% else %}
+                        <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                             style="height:350px;">
+                            <i class="bi bi-image text-secondary"
+                               style="font-size:60px;"></i>
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <div class="col-md-7">
+
+                    <h2 class="fw-bold">{{ product.name }}</h2>
+
+                    <p class="text-muted">
+                        {{ product.category.name|default:"Uncategorized" }}
+                    </p>
+
+                   <!-- Product Discount Price -->
+                    {% if product.discount.is_current %}
+
+                        <div class="mb-3">
+
+                            <span class="badge bg-danger mb-2">
+                                {% if product.discount.discount_type == 'percentage' %}
+                                    {{ product.discount.discount_value }}% OFF
+                                {% else %}
+                                    Special Offer
+                                {% endif %}
+                            </span>
+
+                            <h3 class="text-success fw-bold mb-1">
+                                ₹{{ product.discount.discounted_price|floatformat:2 }}
+                            </h3>
+
+                            <span class="text-muted text-decoration-line-through">
+                                ₹{{ product.price|floatformat:2 }}
+                            </span>
+
+                            <p class="text-success small mt-2 mb-0">
+                                <i class="bi bi-tag-fill"></i>
+                                Special discount available!
+                            </p>
+
+                        </div>
+
+                    {% else %}
+
+    <h3 class="text-primary fw-bold mb-3">
+        ₹{{ product.price|floatformat:2 }}
+    </h3>
+
+{% endif %}
+
+                    <div class="mb-3">
+
+                        {% if product.average_rating %}
+                            <span class="text-warning">★</span>
+                            <strong>{{ product.average_rating|floatformat:1 }}</strong>
+
+                            <span class="text-muted">
+                                ({{ reviews.count }} reviews)
+                            </span>
+                        {% else %}
+                            <span class="text-muted">No ratings yet</span>
+                        {% endif %}
+
+                    </div>
+
+                    <hr>
+
+                    <h5 class="fw-bold">Product Description</h5>
+
+                    <p>{{ product.description|linebreaksbr }}</p>
+
+                    <p>
+                        <strong>Sold by:</strong>
+                        {{ product.vendor.username }}
+                    </p>
+
+                    <p class="text-success">
+                        <strong>Available Stock:</strong>
+                        {{ product.stock }}
+                    </p>
+
+                    <form method="POST"
+                          action="{% url 'add-to-cart' product.id %}">
+                        {% csrf_token %}
+
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-cart-plus me-2"></i>
+                            Add to Cart
+                        </button>
+                    </form>
+
+                    <a href="{% url 'customer-product-list' %}"
+                       class="btn btn-outline-secondary mt-3">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Back to Products
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- Customer Reviews -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-white">
+            <h4 class="fw-bold mb-0">Customer Reviews</h4>
+        </div>
+
+        <div class="card-body">
+
+            {% for review in reviews %}
+
+                <div class="border-bottom pb-3 mb-3">
+
+                    <div class="d-flex justify-content-between">
+
+                        <strong>{{ review.customer.username }}</strong>
+
+                        <span class="text-warning">
+                            {% for star in "12345" %}
+                                {% if forloop.counter <= review.rating %}
+                                    ★
+                                {% else %}
+                                    ☆
+                                {% endif %}
+                            {% endfor %}
+                        </span>
+
+                    </div>
+
+                    {% if review.comment %}
+                        <p class="text-muted mt-2 mb-1">
+                            {{ review.comment }}
+                        </p>
+                    {% endif %}
+
+                    <small class="text-secondary">
+                        {{ review.created_at|date:"d M Y" }}
+                    </small>
+
+                </div>
+
+            {% empty %}
+
+                <p class="text-muted">
+                    No reviews yet. Be the first to review this product!
+                </p>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+
+    <!-- Submit or Update Review -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-white">
+            <h4 class="fw-bold mb-0">
+                {% if customer_review %}
+                    Update Your Review
+                {% else %}
+                    Write a Review
+                {% endif %}
+            </h4>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST"
+                  action="{% url 'submit-review' product.id %}">
+
+                {% csrf_token %}
+
+                <div class="mb-3">
+
+                    <label class="form-label fw-semibold">
+                        Your Rating
+                    </label>
+
+                    <select name="rating" class="form-select" required>
+
+                        <option value="">Select Rating</option>
+
+                        {% for number in "54321" %}
+                            <option value="{{ number }}"
+                                {% if customer_review and customer_review.rating|stringformat:"s" == number %}
+                                    selected
+                                {% endif %}>
+                                {{ number }} Star{% if number != "1" %}s{% endif %}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label fw-semibold">
+                        Your Comment
+                    </label>
+
+                    <textarea name="comment"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Share your experience...">{% if customer_review %}{{ customer_review.comment|default:'' }}{% endif %}</textarea>
+
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-star me-1"></i>
+
+                    {% if customer_review %}
+                        Update Review
+                    {% else %}
+                        Submit Review
+                    {% endif %}
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

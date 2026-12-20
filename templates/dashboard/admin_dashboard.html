@@ -1,0 +1,215 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Admin Dashboard | MultiVendor{% endblock %}
+
+{% block page_header %}
+<div class="row align-items-center">
+    <div class="col-sm-7">
+        <h3 class="mb-0 fw-bold">Dashboard</h3>
+        <p class="text-secondary mb-0">
+            Welcome to your marketplace administration panel.
+        </p>
+    </div>
+    <div class="col-sm-5 text-sm-end mt-2 mt-sm-0">
+        <span class="badge text-bg-primary p-2">
+            <i class="bi bi-shield-check me-1"></i>
+            Administrator
+        </span>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<!-- First Row: Main Statistics -->
+<div class="row g-3 mt-2">
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card dashboard-card h-100">
+            <div class="card-body">
+                <p class="text-secondary mb-2">Total Customers</p>
+                <h2 class="fw-bold">{{ total_customers }}</h2>
+                <span class="text-success small">Registered customers</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card dashboard-card h-100">
+            <div class="card-body">
+                <p class="text-secondary mb-2">Total Vendors</p>
+                <h2 class="fw-bold">{{ total_vendors }}</h2>
+                <span class="text-success small">Registered businesses</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card dashboard-card h-100">
+            <div class="card-body">
+                <p class="text-secondary mb-2">Pending Approvals</p>
+                <h2 class="fw-bold">{{ pending_vendors }}</h2>
+                <span class="text-warning small">Awaiting review</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card dashboard-card h-100">
+            <div class="card-body">
+                <p class="text-secondary mb-2">Approved Vendors</p>
+                <h2 class="fw-bold">{{ approved_vendors }}</h2>
+                <span class="text-success small">Active approval status</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Second Row: Orders and Sales -->
+<div class="row g-3 mt-1">
+
+    <div class="col-12 col-md-6">
+        <div class="card dashboard-card h-100">
+            <div class="card-body">
+                <p class="text-secondary mb-2">Total Orders</p>
+                <h2 class="fw-bold">{{ total_orders }}</h2>
+                <span class="text-primary small">Orders placed</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <div class="card dashboard-card h-100">
+            <div class="card-body">
+                <p class="text-secondary mb-2">Total Sales</p>
+                <h2 class="fw-bold">₹{{ total_sales|floatformat:2 }}</h2>
+                <span class="text-success small">Excluding cancelled orders</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Vendor Overview -->
+<div class="card dashboard-card mt-3">
+
+    <div class="card-header bg-white">
+        <h5 class="card-title fw-bold mb-0">
+            <i class="bi bi-shop me-2 text-primary"></i>
+            Vendor Overview
+        </h5>
+    </div>
+
+    <div class="card-body">
+        <div class="row text-center">
+
+            <div class="col-4">
+                <h3 class="text-warning fw-bold">{{ pending_vendors }}</h3>
+                <p class="text-secondary small mb-0">Pending</p>
+            </div>
+
+            <div class="col-4">
+                <h3 class="text-success fw-bold">{{ approved_vendors }}</h3>
+                <p class="text-secondary small mb-0">Approved</p>
+            </div>
+
+            <div class="col-4">
+                <h3 class="text-danger fw-bold">{{ rejected_vendors }}</h3>
+                <p class="text-secondary small mb-0">Rejected</p>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- Pending Vendor Applications -->
+<div class="card dashboard-card mt-3">
+
+    <div class="card-header bg-white">
+        <h5 class="card-title fw-bold mb-0">
+            <i class="bi bi-person-check me-2 text-primary"></i>
+            Pending Vendor Applications
+        </h5>
+    </div>
+
+    <div class="card-body table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>Business Name</th>
+                    <th>Username</th>
+                    <th>Business Address</th>
+                    <th>Registered Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for vendor in pending_vendor_list %}
+
+                <tr>
+                    <td><strong>{{ vendor.business_name }}</strong></td>
+                    <td>{{ vendor.user.username }}</td>
+                    <td>{{ vendor.business_address }}</td>
+                    <td>{{ vendor.created_at|date:"d M Y" }}</td>
+
+                    <td>
+                        <span class="badge text-bg-warning">Pending</span>
+                    </td>
+
+                    <td>
+                        <div class="d-flex gap-2">
+
+                            <form method="POST"
+                                  action="{% url 'approve-vendor' vendor.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="bi bi-check-circle"></i> Approve
+                                </button>
+                            </form>
+
+                            <form method="POST"
+                                  action="{% url 'reject-vendor' vendor.id %}">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Are you sure you want to reject this vendor?');">
+                                    <i class="bi bi-x-circle"></i> Reject
+                                </button>
+                            </form>
+
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-secondary py-4">
+                        No pending vendor applications.
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+{% endblock %}

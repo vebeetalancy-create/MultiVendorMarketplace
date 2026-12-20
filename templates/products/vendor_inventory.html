@@ -1,0 +1,161 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Inventory Management | MultiVendor{% endblock %}
+
+{% block page_header %}
+<div class="row align-items-center">
+    <div class="col-sm-7">
+        <h3 class="mb-0 fw-bold">Inventory Management</h3>
+        <p class="text-secondary mb-0">
+            Monitor your product stock and inventory levels.
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="row">
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-secondary">Total Products</h6>
+                <h2 class="fw-bold text-primary">{{ total_products }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-secondary">Total Stock Units</h6>
+                <h2 class="fw-bold text-success">{{ total_stock }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-secondary">Low Stock Products</h6>
+                <h2 class="fw-bold text-warning">{{ low_stock_products }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-secondary">Out of Stock</h6>
+                <h2 class="fw-bold text-danger">{{ out_of_stock_products }}</h2>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="card shadow-sm border-0 mt-3">
+
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Product Inventory</h5>
+    </div>
+
+    <div class="card-body table-responsive">
+
+        <table class="table table-bordered table-hover align-middle">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Current Stock</th>
+                    <th>Reorder Level</th>
+                    <th>Inventory Status</th>
+                    <th>Update Stock</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in products %}
+
+                <tr>
+                    <td class="fw-semibold">{{ product.name }}</td>
+
+                    <td>
+                        {{ product.category.name|default:"Uncategorized" }}
+                    </td>
+
+                    <td>{{ product.stock }}</td>
+
+                    <td>{{ product.reorder_level }}</td>
+
+                    <td>
+                        {% if product.stock == 0 %}
+                            <span class="badge bg-danger">
+                                Out of Stock
+                            </span>
+                        {% elif product.stock <= product.reorder_level %}
+                            <span class="badge bg-warning text-dark">
+                                Low Stock
+                            </span>
+                        {% else %}
+                            <span class="badge bg-success">
+                                In Stock
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <form method="POST" class="d-flex flex-column gap-2">
+                            {% csrf_token %}
+
+                            <input type="hidden" name="product_id"
+                                value="{{ product.id }}">
+
+                            <input type="number" name="quantity"
+                                class="form-control form-control-sm"
+                                placeholder="Quantity"
+                                min="1" required>
+
+                            <select name="transaction_type"
+                                    class="form-select form-select-sm" required>
+                                <option value="">Select Action</option>
+                                <option value="stock_in">Stock In (+)</option>
+                                <option value="stock_out">Stock Out (-)</option>
+                            </select>
+
+                            <input type="text" name="note"
+                                class="form-control form-control-sm"
+                                placeholder="Note (optional)">
+
+                            <button type="submit"
+                                    class="btn btn-sm btn-primary">
+                                Update Stock
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6" class="text-center text-secondary py-4">
+                        No products available in your inventory.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

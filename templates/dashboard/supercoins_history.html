@@ -1,0 +1,137 @@
+
+{% extends 'customer/base.html' %}
+
+{% block title %}SuperCoins History | MultiVendor{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">SuperCoins History</h2>
+        <p class="text-muted">Track your earned, redeemed and refunded coins.</p>
+    </div>
+
+    <!-- Balance Card -->
+    <div class="card border-0 shadow-sm mb-4"
+         style="border-radius:18px;background:linear-gradient(120deg,#fff7d6,#ffedaa);">
+
+        <div class="card-body p-4">
+            <span class="text-muted fw-semibold">AVAILABLE BALANCE</span>
+
+            <h1 class="fw-bold text-warning mt-2 mb-1">
+                <i class="bi bi-coin"></i> {{ coin_balance }}
+            </h1>
+
+            <p class="text-muted mb-0">Your current SuperCoins balance</p>
+        </div>
+    </div>
+
+    <!-- Transactions -->
+    <div class="card border-0 shadow-sm"
+         style="border-radius:16px;">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Transaction History</h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            {% if transactions %}
+
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th>Transaction</th>
+                                <th>Description</th>
+                                <th>Order</th>
+                                <th class="text-end">Coins</th>
+                                <th class="text-end">Balance</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in transactions %}
+
+                                <tr>
+                                    <td>
+                                        {{ item.created_at|date:"d M Y" }}
+                                    </td>
+
+                                    <td>
+                                        {% if item.transaction_type == 'earned' %}
+                                            <span class="badge bg-success">Earned</span>
+
+                                        {% elif item.transaction_type == 'redeemed' %}
+                                            <span class="badge bg-danger">Redeemed</span>
+
+                                        {% elif item.transaction_type == 'refunded' %}
+                                            <span class="badge bg-primary">Refunded</span>
+
+                                        {% else %}
+                                            <span class="badge bg-secondary">Adjustment</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>{{ item.description|default:"-" }}</td>
+
+                                    <td>
+                                        {% if item.order %}
+                                            #{{ item.order.id }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="text-end fw-bold">
+                                        {% if item.transaction_type == 'redeemed' %}
+                                            <span class="text-danger">-{{ item.coins }}</span>
+                                        {% else %}
+                                            <span class="text-success">+{{ item.coins }}</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="text-end">
+                                        {{ item.balance_after }}
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="text-center py-5">
+                    <i class="bi bi-coin text-warning"
+                       style="font-size:45px;"></i>
+
+                    <h5 class="fw-bold mt-3">No Transactions Yet</h5>
+
+                    <p class="text-muted">
+                        Your SuperCoins activity will appear here.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'customer-dashboard' %}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

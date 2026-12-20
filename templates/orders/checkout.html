@@ -1,0 +1,248 @@
+
+{% extends 'customer/base.html' %}
+
+{% block title %}Checkout | MultiVendor{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Checkout</h2>
+    <p class="text-muted">Complete your delivery information and place your order.</p>
+</div>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <div class="row g-4">
+
+        <!-- Delivery Details -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        <i class="bi bi-geo-alt text-primary me-2"></i>
+                        Delivery Information
+                    </h5>
+
+                    <label class="form-label fw-semibold">
+                        Full Delivery Address
+                    </label>
+
+                    <textarea
+                        name="shipping_address"
+                        class="form-control"
+                        rows="5"
+                        placeholder="Enter your house name, street, location, district, PIN code..."
+                        required></textarea>
+
+                    
+                    <div class="mt-4">
+                        <h6 class="fw-bold">Payment Method</h6>
+
+                        <div class="border rounded p-3 mt-2 mb-2">
+                            <div class="form-check">
+                                <input
+                                    class="form-check-input"
+                                    type="radio"
+                                    name="payment_method"
+                                    value="cod"
+                                    id="payment_cod"
+                                    checked
+                                    required>
+
+                                <label class="form-check-label fw-semibold" for="payment_cod">
+                                    Cash on Delivery (COD)
+                                </label>
+                            </div>
+
+                            <small class="text-muted ms-4">
+                                Pay when your order is delivered.
+                            </small>
+                        </div>
+
+                        <div class="border rounded p-3">
+                            <div class="form-check">
+                                <input
+                                    class="form-check-input"
+                                    type="radio"
+                                    name="payment_method"
+                                    value="razorpay"
+                                    id="payment_razorpay">
+
+                                <label class="form-check-label fw-semibold" for="payment_razorpay">
+                                    Pay Online (Razorpay)
+                                </label>
+                            </div>
+
+                            <small class="text-muted ms-4">
+                                Pay securely using UPI, cards or other available methods.
+                            </small>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">Your Order Summary</h5>
+
+                    {% for item in cart_items %}
+
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+
+                        <div>
+                            <div class="fw-semibold">
+                                {{ item.product.name }}
+                            </div>
+
+                            <small class="text-muted">
+                                Quantity: {{ item.quantity }}
+                            </small>
+
+                            {% if item.display_price < item.product.price %}
+                                <div>
+                                    <span class="text-success fw-bold">
+                                        ₹{{ item.display_price|floatformat:2 }}
+                                    </span>
+
+                                    <small class="text-muted text-decoration-line-through">
+                                        ₹{{ item.product.price|floatformat:2 }}
+                                    </small>
+                                </div>
+                            {% else %}
+                                <div class="text-muted">
+                                    ₹{{ item.display_price|floatformat:2 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <strong>
+                            ₹{{ item.subtotal|floatformat:2 }}
+                        </strong>
+
+                    </div>
+
+                    {% endfor %}
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <h5 class="fw-bold text-primary">
+                            ₹<span id="final_total">{{ total|floatformat:2 }}</span>
+                        </h5>
+                    </div>
+
+                    <!-- SuperCoins Redemption -->
+                    <div class="card border-warning bg-light mb-4">
+                        <div class="card-body">
+
+                            <h6 class="fw-bold text-warning">
+                                <i class="bi bi-coin me-2"></i>
+                                Redeem SuperCoins
+                            </h6>
+
+                            <p class="text-muted small mb-2">
+                                Available Balance:
+                                <strong class="text-dark">{{ available_coins }} Coins</strong>
+                            </p>
+
+                            <label class="form-label fw-semibold">
+                                How many coins do you want to redeem?
+                            </label>
+
+                            <input
+                                type="number"
+                                name="coins_to_redeem"
+                                id="coins_to_redeem"
+                                class="form-control"
+                                min="0"
+                                max="{{ available_coins }}"
+                                value="0"
+                                step="1"
+                            >
+
+                            <small class="text-muted">
+                                1 SuperCoin = ₹1 discount.
+                            </small>
+
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>SuperCoins Discount</span>
+                        <strong class="text-success">
+                            - ₹<span id="coin_discount">0.00</span>
+                        </strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-4">
+                        <h5 class="fw-bold">Total</h5>
+                        <h5 class="fw-bold text-primary">
+                            ₹{{ total|floatformat:2 }}
+                        </h5>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg w-100">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Place Order
+                    </button>
+
+                    <a href="{% url 'cart-detail' %}"
+                       class="btn btn-outline-secondary w-100 mt-2">
+                        Back to Cart
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</form>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const coinInput = document.getElementById('coins_to_redeem');
+    const discountDisplay = document.getElementById('coin_discount');
+    const totalDisplay = document.getElementById('final_total');
+
+    const subtotal = parseFloat("{{ total }}");
+    const availableCoins = parseInt("{{ available_coins }}");
+
+    function updateTotal() {
+
+        let coins = parseInt(coinInput.value) || 0;
+
+        if (coins < 0) {
+            coins = 0;
+        }
+
+        if (coins > availableCoins) {
+            coins = availableCoins;
+        }
+
+        if (coins > subtotal) {
+            coins = Math.floor(subtotal);
+        }
+
+        coinInput.value = coins;
+
+        const discount = coins;
+        const finalTotal = subtotal - discount;
+
+        discountDisplay.textContent = discount.toFixed(2);
+        totalDisplay.textContent = finalTotal.toFixed(2);
+    }
+
+    coinInput.addEventListener('input', updateTotal);
+
+    updateTotal();
+
+});
+</script>
+{% endblock %}

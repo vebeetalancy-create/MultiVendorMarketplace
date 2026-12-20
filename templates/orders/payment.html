@@ -1,0 +1,84 @@
+```html
+{% extends 'customer/base.html' %}
+
+{% block title %}Payment | MultiVendor{% endblock %}
+
+{% block content %}
+
+<div class="container py-5 text-center">
+
+    <h2 class="mb-3">Complete Your Payment</h2>
+
+    <p>Order #{{ order.id }}</p>
+
+    <h4 class="mb-4">Amount: ₹{{ order.total_amount }}</h4>
+
+    <button id="pay-button" class="btn btn-primary btn-lg">
+        Pay Now
+    </button>
+
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+    
+var options = {
+    "key": "{{ razorpay_key_id }}",
+    "amount": "{{ amount }}",
+    "currency": "INR",
+    "name": "MultiVendor Marketplace",
+    "description": "Order #{{ order.id }}",
+    "order_id": "{{ razorpay_order_id }}",
+
+    "handler": function (response) {
+
+        var form = document.createElement("form");
+        form.method = "POST";
+        form.action = "{% url 'verify-payment' order.id %}";
+
+        var csrf = document.createElement("input");
+        csrf.type = "hidden";
+        csrf.name = "csrfmiddlewaretoken";
+        csrf.value = "{{ csrf_token }}";
+        form.appendChild(csrf);
+
+        for (var key in response) {
+            var input = document.createElement("input");
+            input.type = "hidden";
+            input.name = key;
+            input.value = response[key];
+            form.appendChild(input);
+        }
+
+        document.body.appendChild(form);
+        form.submit();
+    },
+
+    "theme": {
+        "color": "#3399cc"
+    },
+
+    "modal": {
+        "ondismiss": function () {
+            alert("Payment was cancelled. You can try again.");
+        }
+    }
+};
+
+var rzp = new Razorpay(options);
+
+// Handle payment failure
+rzp.on('payment.failed', function (response) {
+    alert("Payment failed: " + response.error.description);
+});
+
+document.getElementById("pay-button").onclick = function(e) {
+    rzp.open();
+    e.preventDefault();
+};
+
+</script>
+
+{% endblock %}
+```

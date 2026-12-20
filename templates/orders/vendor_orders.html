@@ -1,0 +1,134 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Vendor Orders | MultiVendor{% endblock %}
+
+{% block page_header %}
+<div class="row">
+    <div class="col-sm-7">
+        <h3 class="fw-bold">My Orders</h3>
+        <p class="text-muted">Manage orders received for your products.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    {% if order_items %}
+
+        {% for item in order_items %}
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header bg-white d-flex justify-content-between">
+                <strong>Order #{{ item.order.id }}</strong>
+                <span class="badge bg-primary">
+                    {{ item.order.get_order_status_display }}
+                </span>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row align-items-center">
+
+                    <div class="col-md-2">
+                        {% if item.product and item.product.image %}
+                            <img src="{{ item.product.image.url }}"
+                                 class="img-fluid rounded"
+                                 style="width:100px;height:100px;object-fit:cover;">
+                        {% else %}
+                            <div class="bg-light rounded text-center p-4">
+                                <i class="fas fa-image fa-2x text-muted"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-4">
+                        <h5 class="fw-bold">
+                            {{ item.product.name|default:"Product unavailable" }}
+                        </h5>
+                        <p class="mb-1">Quantity: {{ item.quantity }}</p>
+                        <p class="mb-1">
+                            Price per item:
+                            <strong class="text-success">
+                                ₹{{ item.price|floatformat:2 }}
+                            </strong>
+                        </p>
+
+                        <p class="mb-0">
+                            Subtotal:
+                            <strong>
+                                ₹{{ item.subtotal|floatformat:2 }}
+                            </strong>
+                        </p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h6 class="fw-bold">Customer Details</h6>
+                        <p class="mb-1">
+                            {{ item.order.customer.username }}
+                        </p>
+                        <p class="mb-1">
+                            {{ item.order.shipping_address }}
+                        </p>
+                        <p class="mb-0 text-muted">
+                            Ordered: {{ item.order.created_at|date:"d M Y" }}
+                        </p>
+                    </div>
+                    
+                    <hr>
+
+                    <form method="POST"
+                        action="{% url 'update-order-status' item.order.id %}">
+                        {% csrf_token %}
+
+                        <label class="form-label fw-bold">
+                            Update Order Status
+                        </label>
+
+                        <div class="d-flex gap-2">
+                            <select name="order_status" class="form-select">
+                                <option value="processing"
+                                    {% if item.order.order_status == 'processing' %}selected{% endif %}>
+                                    Processing
+                                </option>
+
+                                <option value="shipped"
+                                    {% if item.order.order_status == 'shipped' %}selected{% endif %}>
+                                    Shipped
+                                </option>
+
+                                <option value="delivered"
+                                    {% if item.order.order_status == 'delivered' %}selected{% endif %}>
+                                    Delivered
+                                </option>
+                            </select>
+
+                            <button type="submit" class="btn btn-primary">
+                                Update
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+
+    {% else %}
+
+        <div class="card shadow-sm text-center p-5">
+            <i class="fas fa-shopping-bag fa-3x text-muted mb-3"></i>
+            <h4>No orders yet</h4>
+            <p class="text-muted">
+                Customer orders for your products will appear here.
+            </p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

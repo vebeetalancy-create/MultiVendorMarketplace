@@ -1,0 +1,79 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Vendor Dashboard{% endblock %}
+
+{% block page_header %}
+    <h3>Vendor Dashboard</h3>
+    <p class="text-muted">Welcome to your business dashboard</p>
+{% endblock %}
+
+{% block content %}
+
+<div class="row g-3">
+
+    <!-- Business Name -->
+    <div class="col-md-6">
+        <div class="card dashboard-card p-3">
+            <h5>Business Name</h5>
+            <h4 class="text-primary">
+                {{ vendor_profile.business_name }}
+            </h4>
+        </div>
+    </div>
+
+    <!-- Approval Status -->
+    <div class="col-md-6">
+        <div class="card dashboard-card p-3">
+            <h5>Approval Status</h5>
+
+            {% if vendor_profile.approval_status == 'approved' %}
+                <span class="badge bg-success">Approved</span>
+            {% elif vendor_profile.approval_status == 'pending' %}
+                <span class="badge bg-warning text-dark">Pending Approval</span>
+            {% else %}
+                <span class="badge bg-danger">Rejected</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Vendor Statistics -->
+    <div class="col-md-4">
+        <div class="card dashboard-card p-3">
+            <h6 class="text-secondary">Products Listed</h6>
+            <h2 class="fw-bold text-primary">{{ products_listed }}</h2>
+            <span class="small text-muted">Your products</span>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card dashboard-card p-3">
+            <h6 class="text-secondary">Total Orders</h6>
+            <h2 class="fw-bold text-success">{{ total_orders }}</h2>
+            <span class="small text-muted">Orders received</span>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card dashboard-card p-3">
+            <h6 class="text-secondary">Total Sales</h6>
+            <h2 class="fw-bold text-info">₹{{ total_sales|floatformat:2 }}</h2>
+            <span class="small text-muted">Excluding cancelled orders</span>
+        </div>
+    </div>
+
+    <!-- Business Details -->
+    <div class="col-md-12">
+        <div class="card dashboard-card p-3">
+            <h5>Business Description</h5>
+            <p>{{ vendor_profile.business_description|default:"No description added." }}</p>
+
+            <h5>Business Address</h5>
+            <p>{{ vendor_profile.business_address }}</p>
+        </div>
+    </div>
+
+    
+</div>
+
+{% endblock %}

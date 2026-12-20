@@ -1,0 +1,130 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}My Super Coins | MultiVendor{% endblock %}
+
+{% block page_header %}
+<div class="row">
+    <div class="col-sm-7">
+        <h3 class="fw-bold">My Super Coins</h3>
+        <p class="text-muted">Earn rewards while shopping with us.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Coin Balance -->
+    <div class="card shadow-sm mb-4 border-0">
+        <div class="card-body text-center p-5">
+
+            <i class="fas fa-coins fa-3x text-warning mb-3"></i>
+
+            <h5 class="text-muted">Available Super Coins</h5>
+
+            <h1 class="fw-bold text-warning">
+                {{ coin_account.balance }}
+            </h1>
+
+            <p class="text-muted mb-0">
+                1 Super Coin = ₹1
+            </p>
+
+        </div>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white">
+            <h5 class="fw-bold mb-0">Transaction History</h5>
+        </div>
+
+        <div class="card-body">
+
+            {% if transactions %}
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Transaction</th>
+                            <th>Order</th>
+                            <th>Coins</th>
+                            <th>Balance After</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in transactions %}
+
+                        <tr>
+                            <td>
+                                {{ item.created_at|date:"d M Y" }}
+                            </td>
+
+                            <td>
+                                {{ item.get_transaction_type_display }}
+                                <br>
+                                <small class="text-muted">
+                                    {{ item.description }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {% if item.order %}
+                                    #{{ item.order.id }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if item.transaction_type == 'earned' %}
+                                    <span class="text-success fw-bold">
+                                        +{{ item.coins }}
+                                    </span>
+                                {% elif item.transaction_type == 'redeemed' %}
+                                    <span class="text-danger fw-bold">
+                                        -{{ item.coins }}
+                                    </span>
+                                {% else %}
+                                    {{ item.coins }}
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ item.balance_after }}
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+            {% else %}
+
+            <div class="text-center p-4">
+                <i class="fas fa-coins fa-3x text-muted mb-3"></i>
+                <h5>No transactions yet</h5>
+                <p class="text-muted">
+                    Your Super Coins transactions will appear here.
+                </p>
+            </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

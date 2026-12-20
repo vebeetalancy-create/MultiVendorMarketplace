@@ -1,0 +1,99 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Inventory History | MultiVendor{% endblock %}
+
+{% block page_header %}
+<div class="row align-items-center">
+    <div class="col-sm-7">
+        <h3 class="mb-0 fw-bold">Inventory History</h3>
+        <p class="text-secondary mb-0">
+            Track all stock movements for your products.
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Stock Transactions</h5>
+    </div>
+
+    <div class="card-body table-responsive">
+
+        <table class="table table-bordered table-hover align-middle">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Product</th>
+                    <th>Transaction Type</th>
+                    <th>Quantity</th>
+                    <th>Previous Stock</th>
+                    <th>New Stock</th>
+                    <th>Note</th>
+                    <th>Updated By</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in transactions %}
+
+                <tr>
+                    <td class="fw-semibold">
+                        {{ item.product.name }}
+                    </td>
+
+                    <td>
+                        {% if item.transaction_type == 'stock_in' %}
+                            <span class="badge bg-success">Stock In</span>
+                        {% elif item.transaction_type == 'stock_out' %}
+                            <span class="badge bg-danger">Stock Out</span>
+                        {% elif item.transaction_type == 'order' %}
+                            <span class="badge bg-primary">Customer Order</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">
+                                Adjustment
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ item.quantity }}</td>
+
+                    <td>{{ item.previous_stock }}</td>
+
+                    <td>{{ item.new_stock }}</td>
+
+                    <td>{{ item.note|default:"-" }}</td>
+
+                    <td>
+                        {{ item.created_by.username|default:"System" }}
+                    </td>
+
+                    <td>{{ item.created_at|date:"d M Y, h:i A" }}</td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="8"
+                        class="text-center text-secondary py-4">
+                        No inventory transactions found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
